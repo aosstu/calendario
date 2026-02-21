@@ -1,0 +1,20 @@
+  ----------------------------------------------------------------------------------------------------------------------------------------
+  // CalendarioLaboral.astro
+  // Página Astro limpia (sin React, sin useState)
+  const monthNames = [“Enero”,“Febrero”,“Marzo”,“Abril”,“Mayo”,“Junio”,“Julio”,“Agosto”,“Septiembre”,“Octubre”,“Noviembre”,“Diciembre”];
+  ----------------------------------------------------------------------------------------------------------------------------------------
+
+Calendario Laboral
+    <div class="calendar-header">
+      <button id="prev">◀</button>
+      <div id="monthTitle" class="month-title"></div>
+      <button id="next">▶</button>
+    </div>
+
+    <div class="weekdays" id="weekdays"></div>
+    <div class="days" id="days"></div>
+
+    <div class="stats">
+      <span id="workCount">Trabajo: 0</span>
+      <span id="restCount">Descanso: 0</span>
+    </div>

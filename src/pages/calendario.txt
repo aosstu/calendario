@@ -1,0 +1,501 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Calendario Laboral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Syne+Mono&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f7f6f3;
+  --surface:#ffffff;
+  --border:#e0ddd7;
+  --border-dark:#c8c4bc;
+  --text:#1a1916;
+  --text-muted:#8a8680;
+  --T-bg:#1a1916;
+  --T-text:#f7f6f3;
+  --D-bg:#eceae4;
+  --D-text:#8a8680;
+  --radius:6px;
+}
+
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:2.5rem 2rem;
+  max-width:960px;
+  margin:0 auto;
+}
+
+.topbar{
+  display:flex;align-items:baseline;justify-content:space-between;
+  margin-bottom:2.5rem;gap:1rem;flex-wrap:wrap;
+}
+.app-name{font-size:1rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;}
+.btn-print{
+  font-family:'Syne',sans-serif;font-size:0.72rem;font-weight:600;
+  letter-spacing:0.1em;text-transform:uppercase;background:none;
+  border:1px solid var(--border-dark);color:var(--text-muted);
+  padding:0.4rem 0.9rem;border-radius:var(--radius);cursor:pointer;transition:all 0.15s;
+}
+.btn-print:hover{border-color:var(--text);color:var(--text);}
+
+.controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.5rem;}
+.ctrl-label{font-size:0.62rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:0.35rem;}
+select{
+  font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:500;
+  background:var(--surface);color:var(--text);border:1px solid var(--border-dark);
+  border-radius:var(--radius);padding:0.4rem 2rem 0.4rem 0.65rem;cursor:pointer;
+  outline:none;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8680'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0.6rem center;transition:border-color 0.15s;
+}
+select:focus,select:hover{border-color:var(--text);}
+
+.mode-group{display:flex;}
+.mode-pill{
+  font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:600;letter-spacing:0.06em;
+  border:1px solid var(--border-dark);background:var(--surface);color:var(--text-muted);
+  padding:0.38rem 0.85rem;cursor:pointer;transition:all 0.15s;
+}
+.mode-pill:first-child{border-radius:var(--radius) 0 0 var(--radius);}
+.mode-pill:not(:first-child):not(:last-child){border-left:none;}
+.mode-pill:last-child{border-radius:0 var(--radius) var(--radius) 0;border-left:none;}
+.mode-pill.active{background:var(--text);color:#f7f6f3;border-color:var(--text);}
+.mode-pill:not(.active):hover{border-color:var(--text);color:var(--text);}
+
+#extra-controls{
+  display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;
+  margin-bottom:1.5rem;padding:1rem 1.2rem;
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);
+}
+#extra-controls.hidden{display:none!important;}
+
+.stats{display:flex;gap:2.5rem;margin-bottom:1.5rem;align-items:flex-end;}
+.stat-item{display:flex;flex-direction:column;gap:0.1rem;}
+.stat-val{font-size:2rem;font-weight:800;font-family:'Syne Mono',monospace;line-height:1;}
+.stat-lbl{font-size:0.65rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);}
+
+.cal-nav{display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;}
+.nav-btn{
+  width:28px;height:28px;border:1px solid var(--border-dark);background:var(--surface);
+  border-radius:var(--radius);cursor:pointer;font-size:1rem;display:flex;align-items:center;
+  justify-content:center;color:var(--text-muted);transition:all 0.15s;
+}
+.nav-btn:hover{border-color:var(--text);color:var(--text);}
+.cal-title{font-size:1.3rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;}
+
+.week-header{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
+.wh-cell{font-size:0.6rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:0.3rem 0;}
+
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+
+.day-cell{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:space-between;padding:0.5rem 0.55rem 0.45rem;
+  cursor:pointer;user-select:none;transition:border-color 0.12s,background 0.12s;
+  position:relative;min-height:70px;
+}
+.day-cell.empty{background:transparent;border:1px solid transparent;cursor:default;pointer-events:none;}
+.day-cell:not(.empty):hover{border-color:var(--text);}
+.day-cell.state-T{background:var(--T-bg);border-color:var(--T-bg);}
+.day-cell.state-D{background:var(--D-bg);border-color:var(--border);}
+.day-cell.is-today{outline:2px solid var(--text);outline-offset:-2px;}
+.day-cell.state-T.is-today{outline-color:rgba(247,246,243,0.5);}
+
+.day-num{font-size:0.72rem;font-weight:700;font-family:'Syne Mono',monospace;line-height:1;}
+.state-T .day-num{color:rgba(247,246,243,0.45);}
+.state-D .day-num{color:var(--text-muted);}
+.state-free .day-num{color:var(--border-dark);}
+
+.day-letter{font-size:1.55rem;font-weight:800;line-height:1;align-self:flex-end;}
+.state-T .day-letter{color:var(--T-text);}
+.state-D .day-letter{color:var(--text-muted);}
+.state-free .day-letter{color:transparent;user-select:none;}
+
+.note-dot{position:absolute;top:5px;right:5px;width:4px;height:4px;border-radius:50%;}
+.state-T .note-dot{background:rgba(247,246,243,0.4);}
+.state-D .note-dot,.state-free .note-dot{background:var(--border-dark);}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(26,25,22,0.4);
+  display:flex;align-items:center;justify-content:center;z-index:100;
+  opacity:0;pointer-events:none;transition:opacity 0.15s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--surface);border:1px solid var(--border-dark);border-radius:10px;
+  padding:1.8rem;width:min(360px,92vw);
+}
+.modal-title{font-size:1rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.2rem;}
+.modal-sub{font-size:0.75rem;color:var(--text-muted);margin-bottom:1.5rem;font-weight:500;letter-spacing:0.04em;text-transform:capitalize;}
+
+.state-options{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1.3rem;}
+.state-opt{
+  border:1px solid var(--border-dark);border-radius:var(--radius);
+  padding:0.9rem 0.5rem;text-align:center;cursor:pointer;transition:all 0.12s;
+}
+.state-opt:hover{border-color:var(--text);}
+.state-opt.selected{background:var(--text);border-color:var(--text);}
+.state-opt.selected .opt-letter,.state-opt.selected .opt-label{color:#f7f6f3!important;}
+.opt-letter{font-size:1.8rem;font-weight:800;display:block;margin-bottom:0.15rem;color:var(--text);}
+.opt-label{font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);}
+.state-opt.opt-free .opt-letter{color:var(--border-dark);}
+
+.note-label{font-size:0.62rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;}
+textarea.note-input{
+  font-family:'Syne',sans-serif;font-size:0.82rem;width:100%;
+  background:var(--bg);border:1px solid var(--border-dark);border-radius:var(--radius);
+  padding:0.55rem 0.7rem;color:var(--text);resize:none;height:60px;
+  outline:none;transition:border-color 0.12s;
+}
+textarea.note-input:focus{border-color:var(--text);}
+.modal-actions{display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1.2rem;}
+.btn-cancel,.btn-save{
+  font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;padding:0.5rem 1.1rem;
+  border-radius:var(--radius);cursor:pointer;transition:all 0.12s;
+}
+.btn-cancel{border:1px solid var(--border-dark);background:none;color:var(--text-muted);}
+.btn-cancel:hover{border-color:var(--text);color:var(--text);}
+.btn-save{border:1px solid var(--text);background:var(--text);color:var(--bg);}
+.btn-save:hover{opacity:0.8;}
+
+.legend{display:flex;gap:1.5rem;margin-top:1.5rem;font-size:0.68rem;font-weight:600;letter-spacing:0.09em;text-transform:uppercase;color:var(--text-muted);}
+.leg-item{display:flex;align-items:center;gap:0.4rem;}
+.leg-sw{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:3px;font-size:0.68rem;font-weight:800;}
+.leg-T{background:var(--T-bg);color:var(--T-text);}
+.leg-D{background:var(--D-bg);color:var(--text-muted);}
+
+@media print{
+  body{background:white;padding:1cm;max-width:none;}
+  .topbar .btn-print,.controls,#extra-controls,.stats,.nav-btn,.legend,.modal-overlay{display:none!important;}
+  .day-cell{min-height:60px;border:1px solid #ccc!important;}
+  .day-cell.state-T{background:#e0e0e0!important;border-color:#999!important;}
+  .state-T .day-letter,.state-T .day-num{color:#111!important;}
+  .state-D .day-letter{color:#777!important;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="app-name">Calendario Laboral</span>
+  <button class="btn-print" onclick="window.print()">Imprimir / PDF</button>
+</div>
+
+<div class="controls">
+  <div>
+    <span class="ctrl-label">Mes</span>
+    <select id="month-sel"></select>
+  </div>
+  <div>
+    <span class="ctrl-label">Año</span>
+    <select id="year-sel"></select>
+  </div>
+  <div>
+    <span class="ctrl-label">Modo</span>
+    <div class="mode-group">
+      <button class="mode-pill active" data-mode="weekly">Semanal</button>
+      <button class="mode-pill" data-mode="daily">Diario</button>
+      <button class="mode-pill" data-mode="7x7">7×7</button>
+    </div>
+  </div>
+</div>
+
+<div id="extra-controls">
+  <div id="weekly-opts" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+    <div>
+      <span class="ctrl-label">Inicio semana laboral</span>
+      <select id="start-day-sel">
+        <option value="1">Lunes</option>
+        <option value="2">Martes</option>
+        <option value="3">Miércoles</option>
+        <option value="4">Jueves</option>
+        <option value="5">Viernes</option>
+      </select>
+    </div>
+    <div>
+      <span class="ctrl-label">Días por semana</span>
+      <select id="days-per-week">
+        <option value="5">5 días (Lun–Vie)</option>
+        <option value="4">4 días</option>
+        <option value="6">6 días</option>
+      </select>
+    </div>
+  </div>
+  <div id="7x7-opts" style="display:none;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+    <div>
+      <span class="ctrl-label">Día 1 del ciclo cae en</span>
+      <select id="cycle-start-day"></select>
+    </div>
+    <div>
+      <span class="ctrl-label">Ese día es</span>
+      <select id="first-cycle-state">
+        <option value="T">Trabajo (T)</option>
+        <option value="D">Descanso (D)</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-item">
+    <span class="stat-val" id="count-T">0</span>
+    <span class="stat-lbl">Días trabajo</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-val" id="count-D">0</span>
+    <span class="stat-lbl">Días descanso</span>
+  </div>
+</div>
+
+<div class="cal-nav">
+  <button class="nav-btn" id="prev">&#8592;</button>
+  <div class="cal-title" id="cal-title"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<div class="week-header" id="week-header"></div>
+<div class="days-grid" id="days-grid"></div>
+
+<div class="legend">
+  <div class="leg-item"><span class="leg-sw leg-T">T</span>Trabajo</div>
+  <div class="leg-item"><span class="leg-sw leg-D">D</span>Descanso</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="state-options">
+      <div class="state-opt opt-T" data-state="T">
+        <span class="opt-letter">T</span>
+        <span class="opt-label">Trabajo</span>
+      </div>
+      <div class="state-opt opt-D" data-state="D">
+        <span class="opt-letter">D</span>
+        <span class="opt-label">Descanso</span>
+      </div>
+      <div class="state-opt opt-free" data-state="free">
+        <span class="opt-letter">—</span>
+        <span class="opt-label">Sin marcar</span>
+      </div>
+    </div>
+    <div class="note-label">Nota (opcional)</div>
+    <textarea class="note-input" id="modal-note" placeholder="Festivo, guardia, etc."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="modal-cancel">Cancelar</button>
+      <button class="btn-save" id="modal-save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const WDAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const WDAYS_FULL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+
+let mode='weekly';
+let selMonth=new Date().getMonth();
+let selYear=new Date().getFullYear();
+let dayData={};         // {year:{month:{day:{state,note}}}}
+let startDayOfWeek=1;
+let daysPerWeek=5;
+let cycleStartState='T';
+
+// Build month/year selects
+const monthSel=document.getElementById('month-sel');
+const yearSel=document.getElementById('year-sel');
+MONTHS.forEach((m,i)=>{const o=new Option(m,i);if(i===selMonth)o.selected=true;monthSel.add(o);});
+const cy=new Date().getFullYear();
+for(let y=cy-5;y<=cy+5;y++){const o=new Option(y,y);if(y===selYear)o.selected=true;yearSel.add(o);}
+monthSel.onchange=()=>{selMonth=+monthSel.value;render();};
+yearSel.onchange=()=>{selYear=+yearSel.value;render();};
+
+// Build cycle-start-day select (1-31)
+const csd=document.getElementById('cycle-start-day');
+for(let d=1;d<=31;d++)csd.add(new Option(d,d));
+csd.onchange=render;
+
+document.getElementById('start-day-sel').onchange=e=>{startDayOfWeek=+e.target.value;render();};
+document.getElementById('days-per-week').onchange=e=>{daysPerWeek=+e.target.value;render();};
+document.getElementById('first-cycle-state').onchange=e=>{cycleStartState=e.target.value;render();};
+
+// Mode switch
+document.querySelectorAll('.mode-pill').forEach(btn=>{
+  btn.onclick=()=>{
+    mode=btn.dataset.mode;
+    document.querySelectorAll('.mode-pill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const ec=document.getElementById('extra-controls');
+    const wo=document.getElementById('weekly-opts');
+    const so=document.getElementById('7x7-opts');
+    if(mode==='weekly'){
+      ec.classList.remove('hidden');
+      wo.style.display='flex';so.style.display='none';
+    } else if(mode==='7x7'){
+      ec.classList.remove('hidden');
+      wo.style.display='none';so.style.display='flex';
+    } else {
+      ec.classList.add('hidden');
+    }
+    render();
+  };
+});
+
+// Nav
+document.getElementById('prev').onclick=()=>{
+  selMonth--;if(selMonth<0){selMonth=11;selYear--;}
+  monthSel.value=selMonth;yearSel.value=selYear;render();
+};
+document.getElementById('next').onclick=()=>{
+  selMonth++;if(selMonth>11){selMonth=0;selYear++;}
+  monthSel.value=selMonth;yearSel.value=selYear;render();
+};
+
+// Data helpers
+function getData(y,m,d){
+  dayData[y]=dayData[y]||{};
+  dayData[y][m]=dayData[y][m]||{};
+  dayData[y][m][d]=dayData[y][m][d]||{state:'auto',note:''};
+  return dayData[y][m][d];
+}
+function setData(y,m,d,obj){
+  dayData[y]=dayData[y]||{};
+  dayData[y][m]=dayData[y][m]||{};
+  dayData[y][m][d]=obj;
+}
+
+// Auto-compute state from mode
+function autoState(d,dow){
+  if(mode==='weekly'){
+    const wds=[];
+    for(let i=0;i<daysPerWeek;i++)wds.push((startDayOfWeek+i)%7);
+    return wds.includes(dow)?'T':'D';
+  }
+  if(mode==='7x7'){
+    const cycleDay=+csd.value;
+    const ref=new Date(selYear,selMonth,cycleDay);
+    const cur=new Date(selYear,selMonth,d);
+    const diff=Math.round((cur-ref)/(86400000));
+    const pos=((diff%14)+14)%14;
+    const firstIsT=(cycleStartState==='T');
+    return (pos<7)?( firstIsT?'T':'D'):( firstIsT?'D':'T');
+  }
+  return 'free'; // daily = no auto
+}
+
+function resolvedState(d,dow){
+  const rec=getData(selYear,selMonth,d);
+  if(!rec.state||rec.state==='auto')return autoState(d,dow);
+  return rec.state;
+}
+
+// RENDER
+function render(){
+  document.getElementById('cal-title').textContent=`${MONTHS[selMonth]} ${selYear}`;
+
+  const wh=document.getElementById('week-header');
+  wh.innerHTML='';
+  WDAYS.forEach(w=>{const el=document.createElement('div');el.className='wh-cell';el.textContent=w;wh.appendChild(el);});
+
+  const grid=document.getElementById('days-grid');
+  grid.innerHTML='';
+
+  const totalDays=new Date(selYear,selMonth+1,0).getDate();
+  const firstDow=new Date(selYear,selMonth,1).getDay();
+  const tod=new Date();
+  let cT=0,cD=0;
+
+  // Empty cells
+  for(let i=0;i<firstDow;i++){const el=document.createElement('div');el.className='day-cell empty';grid.appendChild(el);}
+
+  for(let d=1;d<=totalDays;d++){
+    const dow=new Date(selYear,selMonth,d).getDay();
+    const state=resolvedState(d,dow);
+    const rec=getData(selYear,selMonth,d);
+    const isToday=tod.getFullYear()===selYear&&tod.getMonth()===selMonth&&tod.getDate()===d;
+
+    if(state==='T')cT++;else if(state==='D')cD++;
+
+    const cell=document.createElement('div');
+    cell.className=`day-cell state-${state}${isToday?' is-today':''}`;
+
+    const num=document.createElement('div');
+    num.className='day-num';
+    num.textContent=String(d).padStart(2,'0');
+
+    const letter=document.createElement('div');
+    letter.className='day-letter';
+    letter.textContent=state==='T'?'T':state==='D'?'D':'';
+
+    cell.appendChild(num);
+    cell.appendChild(letter);
+
+    if(rec.note){
+      const dot=document.createElement('div');
+      dot.className='note-dot';
+      cell.appendChild(dot);
+    }
+
+    cell.onclick=()=>openModal(d,dow,state,rec);
+    grid.appendChild(cell);
+  }
+  document.getElementById('count-T').textContent=cT;
+  document.getElementById('count-D').textContent=cD;
+}
+
+// MODAL
+const modalEl=document.getElementById('modal');
+let editDay=null,editState='free';
+
+function openModal(d,dow,state,rec){
+  editDay={d,dow};
+  editState=state;
+  document.getElementById('modal-title').textContent=`${d} de ${MONTHS[selMonth]} ${selYear}`;
+  document.getElementById('modal-sub').textContent=WDAYS_FULL[dow];
+  document.getElementById('modal-note').value=rec.note||'';
+  document.querySelectorAll('.state-opt').forEach(o=>o.classList.toggle('selected',o.dataset.state===state));
+  modalEl.classList.add('open');
+}
+
+document.querySelectorAll('.state-opt').forEach(opt=>{
+  opt.onclick=()=>{
+    editState=opt.dataset.state;
+    document.querySelectorAll('.state-opt').forEach(o=>o.classList.remove('selected'));
+    opt.classList.add('selected');
+  };
+});
+
+document.getElementById('modal-cancel').onclick=()=>modalEl.classList.remove('open');
+modalEl.onclick=e=>{if(e.target===modalEl)modalEl.classList.remove('open');};
+
+document.getElementById('modal-save').onclick=()=>{
+  if(!editDay)return;
+  const {d,dow}=editDay;
+  const note=document.getElementById('modal-note').value.trim();
+  const auto=autoState(d,dow);
+  // If manually set matches auto, mark as 'auto' so future config changes still apply
+  const store=(mode==='daily'||editState!==auto)?editState:'auto';
+  setData(selYear,selMonth,d,{state:store,note});
+  modalEl.classList.remove('open');
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

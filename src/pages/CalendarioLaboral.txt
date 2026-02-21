@@ -1,0 +1,18 @@
+
+<!DOCTYPE html>
+Calendario Laboral
+
+Calendario Laboral
+    <div class="calendar-header">
+      <button onclick="prevMonth()">◀</button>
+      <div class="month-title" id="monthTitle"></div>
+      <button onclick="nextMonth()">▶</button>
+    </div>
+
+    <div class="weekdays" id="weekdays"></div>
+    <div class="days" id="days"></div>
+
+    <div class="stats">
+      <span id="workCount">Trabajo: 0</span>
+      <span id="restCount">Descanso: 0</span>
+    </div>
